@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino A/B + Antropometria — Marcel</title>
+<style>
+  :root {
+    --verde: #16a34a;
+    --verde-escuro: #14532d;
+    --fundo: #f0fdf4;
+    --card: #ffffff;
+    --texto: #1f2937;
+    --cinza: #6b7280;
+    --borda: #e5e7eb;
+    --azul: #2563eb;
+    --azul-fundo: #eff6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, var(--verde-escuro), var(--verde));
+    color: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  header h1 { font-size: 1.8rem; }
+  header p { opacity: 0.9; margin-top: 4px; }
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    flex: 1;
+    min-width: 200px;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    background: var(--card);
+    color: var(--cinza);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .tab.ativo { background: var(--verde); color: #fff; }
+  .tab:hover { transform: translateY(-2px); }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card h2 { color: var(--verde-escuro); margin-bottom: 8px; }
+  .card h3 { color: var(--verde); margin: 16px 0 8px; font-size: 1.05rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borda); }
+  th { background: var(--azul-fundo); color: var(--azul); font-weight: 600; }
+  tr:hover td { background: #fafafa; }
+  .dica {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: #713f12;
+  }
+  .oculto { display: none; }
+  /* Antropometria */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .campo { display: flex; flex-direction: column; gap: 4px; }
+  .campo label { font-size: 0.82rem; font-weight: 600; color: var(--cinza); }
+  .campo input, .campo select {
+    padding: 10px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .campo input:focus { outline: 2px solid var(--verde); border-color: transparent; }
+  .btn {
+    background: var(--verde);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn:hover { background: var(--verde-escuro); }
+  .btn-secundario {
+    background: transparent;
+    color: var(--cinza);
+    border: 1px solid var(--borda);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .btn-secundario:hover { background: #f3f4f6; }
+  .btn-perigo { color: #dc2626; border-color: #fca5a5; }
+  .btn-perigo:hover { background: #fef2f2; }
+  .acoes { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .status-imc { font-weight: 700; }
+  .baixo { color: #2563eb; }
+  .normal { color: #16a34a; }
+  .sobrepeso { color: #eab308; }
+  .obesidade { color: #dc2626; }
+  @media (max-width: 600px) {
+    table { font-size: 0.8rem; }
+    th, td { padding: 8px 6px; }
+    header h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>💪 Treino A/B — Marcel</h1>
+    <p>Musculação · Iniciante · Acompanhamento de Antropometria</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab ativo" onclick="mostrarAba('treino')">🏋️ Treino A/B</button>
+    <button class="tab" onclick="mostrarAba('antropometria')">📏 Antropometria</button>
+  </div>
+
+  <!-- ===== TREINO ===== -->
+  <div id="aba-treino">
+    <div class="card">
+      <h2>🅰️ Treino A — Peito + Bíceps + Abdômen + MI (Cadeia Cinética Aberta)</h2>
+      <table>
+        <thead><tr><th>#</th><th>Exercício</th><th>Séries x Reps</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Supino reto com halteres</td><td>3 x 12</td></tr>
+          <tr><td>2</td><td>Supino inclinado com halteres</td><td>3 x 12</td></tr>
+          <tr><td>3</td><td>Crucifixo (máquina ou halteres)</td><td>3 x 12</td></tr>
+          <tr><td>4</td><td>Cadeira Extensora</td><td>3 x 15</td></tr>
+          <tr><td>5</td><td>Cadeira Abdutora</td><td>3 x 15</td></tr>
+          <tr><td>6</td><td>Rosca direta com barra W</td><td>3 x 12</td></tr>
+          <tr><td>7</td><td>Rosca alternada com halteres</td><td>3 x 12</td></tr>
+          <tr><td>8</td><td>Rosca martelo</td><td>3 x 12</td></tr>
+          <tr><td>9</td><td>Abdominal supra (colchonete)</td><td>3 x 20</td></tr>
+          <tr><td>10</td><td>Prancha isométrica</td><td>3 x 30-45s</td></tr>
+        </tbody>
+      </table>
+      <div class="dica">🔓 <strong>Cadeia aberta (MI):</strong> extensora e abdutora — o pé não está fixo, o movimento é "empurrar pra fora".</div>
+    </div>
+
+    <div class="card">
+      <h2>🅱️ Treino B — Costas + Tríceps + Ombro + Lombar + MI (Cadeia Cinética Fechada)</h2>
+      <table>
+        <thead><tr><th>#</th><th>Exercício</th><th>Séries x Reps</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Puxada frontal (polia alta)</td><td>3 x 12</td></tr>
+          <tr><td>2</td><td>Remada sentada (cavalinho)</td><td>3 x 12</td></tr>
+          <tr><td>3</td><td>Remada unilateral com halter</td><td>3 x 12</td></tr>
+          <tr><td>4</td><td>Desenvolvimento com halteres</td><td>3 x 12</td></tr>
+          <tr><td>5</td><td>Elevação lateral</td><td>3 x 15</td></tr>
+          <tr><td>6</td><td>Tríceps pulley (corda)</td><td>3 x 12</td></tr>
+          <tr><td>7</td><td>Tríceps francês (halter)</td><td>3 x 12</td></tr>
+          <tr><td>8</td><td>Hiperextensão lombar (banco romano)</td><td>3 x 15</td></tr>
+          <tr><td>9</td><td>Agachamento no Smith ou Leg Press</td><td>3 x 12</td></tr>
+          <tr><td>10</td><td>Leg Press 45°</td><td>3 x 12</td></tr>
+          <tr><td>11</td><td>Cadeira Adutora</td><td>3 x 15</td></tr>
+        </tbody>
+      </table>
+      <div class="dica">🔒 <strong>Cadeia fechada (MI):</strong> agachamento e leg press — o pé está fixo, o corpo se move em relação ao apoio.</div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Recomendações</h2>
+      <table>
+        <tbody>
+          <tr><td>📅 <strong>Frequência inicial</strong></td><td>3x/semana: A → B → A (semana seguinte: B → A → B)</td></tr>
+          <tr><td>🔥 <strong>Aquecimento</strong></td><td>5-10 min de esteira/bike + 1 série leve do primeiro exercício</td></tr>
+          <tr><td>⚖️ <strong>Carga</strong></td><td>Nas 2 primeiras semanas, foque em execução, não em peso</td></tr>
+          <tr><td>📈 <strong>Progressão</strong></td><td>Aumente carga só quando completar todas as séries e reps com boa forma</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== ANTROPOMETRIA ===== -->
+  <div id="aba-antropometria" class="oculto">
+    <div class="card">
+      <h2>📏 Registro de Antropometria (a cada 30 dias)</h2>
+      <p style="color:var(--cinza); margin-bottom:12px;">Preencha os dados da avaliação e clique em salvar. O IMC é calculado automaticamente e tudo fica salvo no seu navegador.</p>
+
+      <div class="form-grid">
+        <div class="campo">
+          <label>Data da avaliação</label>
+          <input type="date" id="campo-data">
+        </div>
+        <div class="campo">
+          <label>Altura (m)</label>
+          <input type="number" id="campo-altura" step="0.01" min="0" placeholder="Ex: 1,75">
+        </div>
+        <div class="campo">
+          <label>Peso (kg)</label>
+          <input type="number" id="campo-peso" step="0.1" min="0" placeholder="Ex: 78,5">
+        </div>
+        <div class="campo">
+          <label>% Gordura corporal</label>
+          <input type="number" id="campo-gordura" step="0.1" min="0" placeholder="Ex: 18,5">
+        </div>
+        <div class="campo">
+          <label>Pescoço (cm)</label>
+          <input type="number" id="campo-pescoco" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Peitoral (cm)</label>
+          <input type="number" id="campo-peitoral" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Cintura (cm)</label>
+          <input type="number" id="campo-cintura" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Abdômen (cm)</label>
+          <input type="number" id="campo-abdomen" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Quadril (cm)</label>
+          <input type="number" id="campo-quadril" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Braço D (cm)</label>
+          <input type="number" id="campo-braco-d" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Braço E (cm)</label>
+          <input type="number" id="campo-braco-e" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Coxa D (cm)</label>
+          <input type="number" id="campo-coxa-d" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Coxa E (cm)</label>
+          <input type="number" id="campo-coxa-e" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Panturrilha D (cm)</label>
+          <input type="number" id="campo-panturrilha-d" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Panturrilha E (cm)</label>
+          <input type="number" id="campo-panturrilha-e" step="0.1" min="0">
+        </div>
+        <div class="campo">
+          <label>Observações</label>
+          <input type="text" id="campo-obs" placeholder="Opcional">
+        </div>
+      </div>
+
+      <div class="acoes">
+        <button class="btn" onclick="salvarMedida()">💾 Salvar avaliação</button>
+        <button class="btn-secundario" onclick="limparForm()">Limpar formulário</button>
+        <button class="btn-secundario btn-perigo" onclick="apagarTudo()">🗑️ Apagar todos os registros</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Histórico de Acompanhamento</h2>
+      <div style="overflow-x:auto;">
+        <table id="tabela-historico">
+          <thead>
+            <tr>
+              <th>Data</th><th>Peso</th><th>% Gordura</th><th>IMC</th><th>Status</th>
+              <th>Cintura</th><th>Abdômen</th><th>Quadril</th><th>Braço D</th><th>Coxa D</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela">
+            <tr><td colspan="11" style="text-align:center; color:var(--cinza);">Nenhum registro ainda. Faça sua primeira avaliação! 🎯</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dica">💡 <strong>Dica:</strong> registre sempre no mesmo horário e condições (ex: pela manhã, em jejum) para comparar os resultados com precisão.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const CHAVE = 'antropometria_marcel';
+
+  function mostrarAba(aba) {
+    document.getElementById('aba-treino').classList.toggle('oculto', aba !== 'treino');
+    document.getElementById('aba-antropometria').classList.toggle('oculto', aba !== 'antropometria');
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.toggle('ativo', (aba === 'treino' && t.textContent.includes('Treino')) || (aba === 'antropometria' && t.textContent.includes('Antropometria')));
+    });
+  }
+
+  function carregarRegistros() {
+    try { return JSON.parse(localStorage.getItem(CHAVE)) || []; }
+    catch (e) { return []; }
+  }
+
+  function salvarRegistros(lista) {
+    localStorage.setItem(CHAVE, JSON.stringify(lista));
+  }
+
+  function calcularIMC(peso, altura) {
+    if (!peso || !altura || altura <= 0) return null;
+    return peso / (altura * altura);
+  }
+
+  function statusIMC(imc) {
+    if (imc === null) return { texto: '—', classe: '' };
+    if (imc < 18.5) return { texto: 'Abaixo do peso', classe: 'baixo' };
+    if (imc < 25) return { texto: 'Peso normal', classe: 'normal' };
+    if (imc < 30) return { texto: 'Sobrepeso', classe: 'sobrepeso' };
+    return { texto: 'Obesidade', classe: 'obesidade' };
+  }
+
+  function salvarMedida() {
+    const dados = {
+      data: document.getElementById('campo-data').value,
+      altura: parseFloat(document.getElementById('campo-altura').value) || null,
+      peso: parseFloat(document.getElementById('campo-peso').value) || null,
+      gordura: parseFloat(document.getElementById('campo-gordura').value) || null,
+      pescoco: parseFloat(document.getElementById('campo-pescoco').value) || null,
+      peitoral: parseFloat(document.getElementById('campo-peitoral').value) || null,
+      cintura: parseFloat(document.getElementById('campo-cintura').value) || null,
+      abdomen: parseFloat(document.getElementById('campo-abdomen').value) || null,
+      quadril: parseFloat(document.getElementById('campo-quadril').value) || null,
+      bracoD: parseFloat(document.getElementById('campo-braco-d').value) || null,
+      bracoE: parseFloat(document.getElementById('campo-braco-e').value) || null,
+      coxaD: parseFloat(document.getElementById('campo-coxa-d').value) || null,
+      coxaE: parseFloat(document.getElementById('campo-coxa-e').value) || null,
+      panturrilhaD: parseFloat(document.getElementById('campo-panturrilha-d').value) || null,
+      panturrilhaE: parseFloat(document.getElementById('campo-panturrilha-e').value) || null,
+      obs: document.getElementById('campo-obs').value || ''
+    };
+
+    if (!dados.data) {
+      alert('Por favor, informe a data da avaliação! 📅');
+      return;
+    }
+
+    const lista = carregarRegistros();
+    lista.push(dados);
+    lista.sort((a, b) => (a.data < b.data ? -1 : 1));
+    salvarRegistros(lista);
+    renderizar();
+    limparForm();
+    alert('Avaliação salva com sucesso! ✅');
+  }
+
+  function renderizar() {
+    const lista = carregarRegistros();
+    const corpo = document.getElementById('corpo-tabela');
+    if (lista.length === 0) {
+      corpo.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--cinza);">Nenhum registro ainda. Faça sua primeira avaliação! 🎯</td></tr>';
+      return;
+    }
+    corpo.innerHTML = lista.map((m, i) => {
+      const imc = calcularIMC(m.peso, m.altura);
+      const status = statusIMC(imc);
+      return `<tr>
+        <td>${m.data.split('-').reverse().join('/')}</td>
+        <td>${m.peso ? m.peso.toFixed(1) + ' kg' : '—'}</td>
+        <td>${m.gordura ? m.gordura.toFixed(1) + '%' : '—'}</td>
+        <td>${imc ? imc.toFixed(1) : '—'}</td>
+        <td class="status-imc ${status.classe}">${status.texto}</td>
+        <td>${m.cintura ? m.cintura.toFixed(1) + ' cm' : '—'}</td>
+        <td>${m.abdomen ? m.abdomen.toFixed(1) + ' cm' : '—'}</td>
+        <td>${m.quadril ? m.quadril.toFixed(1) + ' cm' : '—'}</td>
+        <td>${m.bracoD ? m.bracoD.toFixed(1) + ' cm' : '—'}</td>
+        <td>${m.coxaD ? m.coxaD.toFixed(1) + ' cm' : '—'}</td>
+        <td><button class="btn-secundario btn-perigo" onclick="excluir(${i})">Excluir</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function excluir(index) {
+    if (!confirm('Excluir este registro?')) return;
+    const lista = carregarRegistros();
+    lista.splice(index, 1);
+    salvarRegistros(lista);
+    renderizar();
+  }
+
+  function apagarTudo() {
+    if (!confirm('Apagar TODOS os registros de antropometria?')) return;
+    salvarRegistros([]);
+    renderizar();
+  }
+
+  function limparForm() {
+    document.querySelectorAll('#aba-antropometria input').forEach(i => i.value = '');
+  }
+
+  // Preenche a data com hoje por padrão
+  document.getElementById('campo-data').value = new Date().toISOString().split('T')[0];
+  renderizar();
+</script>
+</body>
+</html>
